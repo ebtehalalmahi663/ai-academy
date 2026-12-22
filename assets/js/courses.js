@@ -1,4 +1,4 @@
-/* AI ACADEMY - courses.js v3 : learning-paths page and course-details page */
+/* AI ACADEMY - courses.js v3.2 : learning-paths page and course-details page */
 (function () {
   const A = window.App;
   const h = A && A.h;
@@ -41,25 +41,11 @@
       h("small", {}, " " + l.duration_min + " " + A.t("min")));
   }
 
-  function moduleBox(m) {
-    const items = (m.lessons || []).slice().sort(byOrder).map(lessonItem);
-    return h("div", { class: "mod" }, h("h3", {}, A.pick(m, "title")), h("ol", {}, items));
-  }
-
-  function courseBox(c) {
-    const mods = (c.course_modules || []).slice().sort(byOrder).map(moduleBox);
-    return h("div", { class: "card pathbox" },
-      h("h2", {}, A.pick(c, "title")),
-      meta(A.lvl(c.level), c.duration_hours + " " + A.t("hrs")),
-      h("p", { class: "sub" }, A.pick(c, "description")),
-      mods,
-      h("a", { class: "crumb", href: "course-details?c=" + enc(c.slug) }, A.t("open") + " ←"));
-  }
-
+  // A path page shows its lesson titles straight away, grouped by module and numbered continuously.
   async function pathDetail(slug) {
     const lessons = "lessons(slug,title_ar,title_en,duration_min,sort_order)";
     const modules = "course_modules(id,title_ar,title_en,sort_order," + lessons + ")";
-    const courses = "courses(slug,title_ar,title_en,description_ar,description_en,level,duration_hours,sort_order," + modules + ")";
+    const courses = "courses(slug,sort_order," + modules + ")";
     const { data: p, error } = await sb.from("learning_paths").select("*," + courses).eq("slug", slug).maybeSingle();
     if (error) {
       console.error(error);
@@ -78,13 +64,23 @@
 
     A.onLang(() => {
       document.title = A.pick(p, "title") + " | AI ACADEMY";
-      const body = cs.length ? cs.map(courseBox) : h("p", { class: "note" }, A.t("soon"));
+      const body = [];
+      let n = 0;
+      cs.forEach(c => (c.course_modules || []).slice().sort(byOrder).forEach(m => {
+        const ls = (m.lessons || []).slice().sort(byOrder);
+        if (!ls.length) return;
+        body.push(h("div", { class: "card mod" },
+          h("h2", {}, A.pick(m, "title")),
+          h("ol", { start: String(n + 1) }, ls.map(lessonItem))));
+        n += ls.length;
+      }));
+      if (!body.length) body.push(h("p", { class: "note" }, A.t("soon")));
       const preNote = pre && h("p", { class: "note" }, A.t("prereq") + " ",
         h("a", { href: "learning-paths?p=" + enc(pre.slug) }, A.pick(pre, "title")));
       A.mount("list",
         h("a", { class: "crumb", href: "learning-paths" }, "← " + A.t("paths")),
         h("h1", {}, A.pick(p, "title")),
-        meta(A.lvl(p.level), cs.length + " " + A.t("courses"), total + " " + A.t("lessons")),
+        meta(A.lvl(p.level), total + " " + A.t("lessons")),
         h("p", { class: "sub" }, A.pick(p, "description")),
         preNote,
         body);
