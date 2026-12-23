@@ -34,4 +34,14 @@
 <script src="/assets/js/guard.js"></script>
 <script src="/assets/js/content.js"></script>
 <script src="/assets/js/admin-app.js"></script>
+<script>
+// If the admin script never ran, or the access check hangs, say so on screen instead of staying on "جارٍ التحقق".
+setTimeout(function () {
+  var g = document.getElementById("gate");
+  if (!g || g.hidden) return;
+  if (!window.__adminLoaded) g.textContent = "لم يُحمَّل ملف admin-app.js. تأكد أنه مرفوع في assets/js، وأن أول سطر فيه v2.9، ثم افتح الصفحة في نافذة تصفح خاص.";
+  else g.textContent = "توقف التحقق من الصلاحيات. صوّر هذه الشاشة وأرسلها.";
+}, 8000);
+</script>
+
 </body></html>
