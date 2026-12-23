@@ -1,41 +1,40 @@
-/* AI ACADEMY - admin-app.js v2.8 : content management (paths, courses, modules, lessons) */
+/* AI ACADEMY - admin-app.js v2.6 : content management (paths, courses, modules, lessons) */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   const LV = { beginner: "مبتدئ", intermediate: "متوسط", advanced: "متقدم", expert: "خبير" };
   const ROLE = { instructor: "مدرّس", admin: "مسؤول", super_admin: "مسؤول أعلى" };
   const S = { me: null, tab: "overview", filter: {}, data: {} };
-  const TEMPLATE = ["## نظرة عامة", "اكتب هنا مقدمة قصيرة عن الدرس وما سيتعلمه الطالب.", "", "## الشرح", "", "## مثال عملي", "", "python", "print(\"Hello\")", "``", "", "## مصطلحات الدرس", "- المصطلح: تعريفه.", "", "## ملخص", "", "## اختبر نفسك", "1. السؤال؟ <details><summary>الإجابة</summary>نص الإجابة.</details>", "", "## تمرين", ""].join("\n");
+  const TEMPLATE = ["## نظرة عامة", "اكتب هنا مقدمة قصيرة عن الدرس وما سيتعلمه الطالب.", "", "## الشرح", "", "## مثال عملي", "", "```python", "print(\"Hello\")", "```", "", "## مصطلحات الدرس", "- **المصطلح**: تعريفه.", "", "## ملخص", "", "## اختبر نفسك", "1. السؤال؟ <details><summary>الإجابة</summary>نص الإجابة.</details>", "", "## تمرين", ""].join("\n");
 
-  const T = (k, l, t, o) => Object.assign({ k, l, t: t  "text" }, o  {});
+  const T = (k, l, t, o) => Object.assign({ k, l, t: t || "text" }, o || {});
   const ENT = {
     paths: { table: "learning_paths", label: "المسارات", one: "مسار", sel: "*", icon: "🧭",
       sub: r => LV[r.level], fields: [T("title_ar", "العنوان بالعربية", "text", { req: 1 }), T("title_en", "العنوان بالإنجليزية", "text", { req: 1 }), T("slug", "الرابط (slug)", "slug"),
         T("description_ar", "الوصف بالعربية", "area"), T("description_en", "الوصف بالإنجليزية", "area"), T("level", "المستوى", "level"),
         T("prerequisite_path_id", "يتطلب إكمال مسار", "ref", { ref: "paths" }), T("sort_order", "الترتيب", "num"), T("is_published", "منشور للطلاب", "check")] },
     courses: { table: "courses", label: "الكورسات", one: "كورس", sel: "*,learning_paths(title_ar)", icon: "📚", par: "path_id", filt: "paths", fk: r => r.path_id,
-      pl: r => (r.learning_paths  {}).title_ar, sub: r => [(r.learning_paths  {}).title_ar, LV[r.level], r.duration_hours + " ساعة"].join(" · "),
+      pl: r => (r.learning_paths || {}).title_ar, sub: r => [(r.learning_paths || {}).title_ar, LV[r.level], r.duration_hours + " ساعة"].join(" · "),
       fields: [T("path_id", "المسار", "ref", { ref: "paths", req: 1 }), T("title_ar", "العنوان بالعربية", "text", { req: 1 }), T("title_en", "العنوان بالإنجليزية", "text", { req: 1 }), T("slug", "الرابط (slug)", "slug"),
         T("description_ar", "الوصف بالعربية", "area"), T("description_en", "الوصف بالإنجليزية", "area"), T("level", "المستوى", "level"), T("duration_hours", "المدة (ساعات)", "num"),
         T("sort_order", "الترتيب", "num"), T("is_published", "منشور للطلاب", "check")] },
     modules: { table: "course_modules", label: "الوحدات", one: "وحدة", sel: "*,courses(title_ar)", icon: "🧩", par: "course_id", filt: "courses", fk: r => r.course_id,
-      pl: r => (r.courses  {}).title_ar, sub: r => (r.courses  {}).title_ar,
+      pl: r => (r.courses || {}).title_ar, sub: r => (r.courses || {}).title_ar,
       fields: [T("course_id", "الكورس", "ref", { ref: "courses", req: 1 }), T("title_ar", "العنوان بالعربية", "text", { req: 1 }), T("title_en", "العنوان بالإنجليزية", "text", { req: 1 }),
         T("sort_order", "الترتيب", "num"), T("is_published", "منشورة للطلاب", "check")] },
-    lessons: { table: "lessons", label: "الدروس", one: "درس", sel: "*,course_modules(title_ar,course_id,courses(title_ar,path_id))", icon: "📝", par: "module_id", filt: "paths", fk: r => ((r.course_modules  {}).courses  {}).path_id,
-      pl: r => ((r.course_modules  {}).courses  {}).title_ar + " › " + (r.course_modules || {}).title_ar, sub: r => r.pl + " · " + r.duration_min + " دقيقة",
+    lessons: { table: "lessons", label: "الدروس", one: "درس", sel: "*,course_modules(title_ar,course_id,courses(title_ar,path_id))", icon: "📝", par: "module_id", filt: "paths", fk: r => ((r.course_modules || {}).courses || {}).path_id,
+      pl: r => ((r.course_modules || {}).courses || {}).title_ar + " › " + (r.course_modules || {}).title_ar, sub: r => r.pl + " · " + r.duration_min + " دقيقة",
       fields: [T("module_id", "الوحدة", "ref", { ref: "modules", req: 1 }), T("title_ar", "العنوان بالعربية", "text", { req: 1 }), T("title_en", "العنوان بالإنجليزية", "text", { req: 1 }), T("slug", "الرابط (slug)", "slug"),
         T("video_url", "رابط الفيديو (YouTube اختياري)", "url"), T("duration_min", "المدة (دقائق)", "num"), T("sort_order", "الترتيب", "num"), T("is_published", "منشور للطلاب", "check"), T(null, "المحتوى", "md")] }
   };
   const isAdmin = () => ["admin", "super_admin"].includes(S.me.role);
   const fail = e => { console.error(e); toast(msgOf(e), "err"); };
   const msgOf = e => { const m = (e && e.message || "").toLowerCase();
-if (m.includes("duplicate")) return "الرابط (slug) مستخدم من قبل، غيّره."; if (m.includes("row-level") || m.includes("permission")) return "ليس لديك صلاحية لهذا الإجراء.";
+    if (m.includes("duplicate")) return "الرابط (slug) مستخدم من قبل، غيّره."; if (m.includes("row-level") || m.includes("permission")) return "ليس لديك صلاحية لهذا الإجراء.";
     if (m.includes("violates foreign key")) return "لا يمكن الحذف: مرتبط بعناصر أخرى."; return (e && e.message) || "حدث خطأ."; };
   const slugify = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-
-  /* ---------- shell ---------- */
+/* ---------- shell ---------- */
   function tabs() {
-    const items = [["overview", "نظرة عامة", "📊"]].concat(Object.keys(ENT).filter(k => !["courses", "modules"].includes(k)).map(k => [k, ENT[k].label, ENT[k].icon]), isAdmin() ? [["users", "المستخدمون", "👥"]] : [], [["import", "استيراد محتوى", "📥"]]);
+    const items = [["overview", "نظرة عامة", "📊"]].concat(Object.keys(ENT).map(k => [k, ENT[k].label, ENT[k].icon]), isAdmin() ? [["users", "المستخدمون", "👥"]] : [], [["import", "استيراد محتوى", "📥"]]);
     A.mount("tabs", items.map(([k, l, i]) => h("button", { type: "button", class: S.tab === k ? "on" : "" , "data-k": k }, i + " " + l)));
     $("tabs").querySelectorAll("button").forEach(b => (b.onclick = () => go(b.dataset.k)));
   }
@@ -67,13 +66,13 @@ if (m.includes("duplicate")) return "الرابط (slug) مستخدم من قب�
     data.forEach(r => { if (E.pl) r.pl = E.pl(r); });
     S.data[key] = data;
     const flt = E.filt && S.filter[key];
-    const shown = data.filter(r => !flt  E.fk(r) === flt).sort((a, b) => ((a.pl  "").localeCompare(b.pl  "", "ar"))  a.sort_order - b.sort_order);
+    const shown = data.filter(r => !flt || E.fk(r) === flt).sort((a, b) => ((a.pl || "").localeCompare(b.pl || "", "ar")) || a.sort_order - b.sort_order);
     let opts = [];
     if (E.filt) opts = await refs(E.filt);
     const sel = E.filt && h("select", { class: "b", "aria-label": "تصفية" }, h("option", { value: "" }, "كل " + ENT[E.filt].label), opts.map(o => h("option", { value: o.id }, o.label)));
     if (sel) { sel.value = S.filter[key] || ""; sel.onchange = () => { S.filter[key] = sel.value; list(key); }; }
     const add = h("button", { class: "b pri", type: "button" }, "+ " + E.one + " جديد"); add.onclick = () => openForm(key);
-A.mount("view", h("div", { class: "head" }, h("h1", {}, E.label, h("span", { class: "cnt" }, shown.length + " عنصر")), h("div", { class: "tools2" }, sel, add)),
+    A.mount("view", h("div", { class: "head" }, h("h1", {}, E.label, h("span", { class: "cnt" }, shown.length + " عنصر")), h("div", { class: "tools2" }, sel, add)),
       shown.length ? h("div", { class: "rows" }, shown.map(r => rowEl(key, E, r))) : h("div", { class: "empty" }, "لا توجد عناصر هنا بعد. اضغط ‹+ " + E.one + " جديد› للبدء."));
   }
   function rowEl(key, E, r) {
@@ -107,16 +106,14 @@ A.mount("view", h("div", { class: "head" }, h("h1", {}, E.label, h("span", { cla
   /* ---------- markdown editor ---------- */
   function editor(row, isNew) {
     const ta = { ar: h("textarea", { spellcheck: "false", placeholder: "محتوى الدرس بصيغة Markdown" }), en: h("textarea", { spellcheck: "false", class: "ltr", placeholder: "English content (optional, Arabic is shown if empty)" }) };
-    ta.ar.value = row.content_ar  (isNew ? TEMPLATE : ""); ta.en.value = row.content_en  "";
+    ta.ar.value = row.content_ar || (isNew ? TEMPLATE : ""); ta.en.value = row.content_en || "";
     const prev = h("div", { class: "prose prev", hidden: "" }); let lang = "ar", mode = "write";
     const cur = () => ta[lang];
     const wrap = (a, b, ph) => () => { const t = cur(), s = t.selectionStart, e = t.selectionEnd, sel = t.value.slice(s, e) || ph; t.setRangeText(a + sel + b, s, e, "end"); t.focus(); };
     const pre = p => () => { const t = cur(), s = t.value.lastIndexOf("\n", t.selectionStart - 1) + 1; t.setRangeText(p, s, s, "end"); t.focus(); };
     const ins = x => () => { const t = cur(); t.setRangeText(x, t.selectionStart, t.selectionEnd, "end"); t.focus(); };
-    const tools = [["عنوان", pre("## ")], ["عريض", wrap("", "", "نص")], ["قائمة", pre("- ")], ["كود", wrap("
-python\n", "\n
-", "print('hi')")], ["رابط", wrap("[", "](https://)", "النص")],
-["جدول", ins("\n| العمود 1 | العمود 2 |\n|---|---|\n| قيمة | قيمة |\n")], ["سؤال", ins("\n1. السؤال؟ <details><summary>الإجابة</summary>الإجابة هنا.</details>\n")],
+    const tools = [["عنوان", pre("## ")], ["عريض", wrap("**", "**", "نص")], ["قائمة", pre("- ")], ["كود", wrap("```python\n", "\n```", "print('hi')")], ["رابط", wrap("[", "](https://)", "النص")],
+      ["جدول", ins("\n| العمود 1 | العمود 2 |\n|---|---|\n| قيمة | قيمة |\n")], ["سؤال", ins("\n1. السؤال؟ <details><summary>الإجابة</summary>الإجابة هنا.</details>\n")],
       ["قالب درس", () => { if (cur().value.trim() && !confirm("سيستبدل القالب النص الحالي. متابعة؟")) return; cur().value = TEMPLATE; }]];
     const tb = h("div", { class: "tools2" }, tools.map(([l, f]) => { const b = h("button", { type: "button", class: "b sm" }, l); b.onclick = f; return b; }));
     const seg = (items, on, cb) => { const s = h("div", { class: "seg" }); items.forEach(([k, l]) => { const b = h("button", { type: "button", class: k === on ? "on" : "" }, l); b.onclick = () => { s.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); cb(k); }; s.append(b); }); return s; };
@@ -127,8 +124,7 @@ python\n", "\n
     const el = h("div", { class: "ed" }, bar, ta.ar, ta.en, prev); sync();
     return { el, get: () => ({ content_ar: ta.ar.value, content_en: ta.en.value }) };
   }
-
-  /* ---------- form dialog ---------- */
+/* ---------- form dialog ---------- */
   async function openForm(key, row) {
     if (key === "lessons") return lessonForm(row);
     const E = ENT[key], isNew = !row, dlg = $("dlg"); row = row || { level: "beginner", sort_order: 0, duration_hours: 1, duration_min: 15, is_published: false };
@@ -137,21 +133,21 @@ python\n", "\n
     if (isNew && S.filter[key] && E.par) { const pre = S.filter[key]; if (key === "modules") row[E.par] = pre; if (key === "courses") row[E.par] = pre; }
     const inputs = {}; let ed = null; const body = h("div", { class: "grid2" });
     E.fields.forEach(f => {
-      let el, wide = f.t === "area"  f.t === "md"  f.t === "slug" && false;
+      let el, wide = f.t === "area" || f.t === "md" || f.t === "slug" && false;
       if (f.t === "md") { ed = editor(row, isNew); body.append(h("div", { class: "f wide" }, h("label", {}, f.l), ed.el)); return; }
       if (f.t === "area") { el = h("textarea", { rows: "3" }); el.value = row[f.k] || ""; }
       else if (f.t === "level") { el = h("select", {}, Object.entries(LV).map(([v, l]) => h("option", { value: v }, l))); el.value = row[f.k] || "beginner"; }
-      else if (f.t === "ref") { const list2 = (lk[f.ref]  []).filter(o => !(key === "paths" && row.id === o.id)); el = h("select", {}, !f.req && h("option", { value: "" }, "— بدون —"), list2.map(o => h("option", { value: o.id }, o.label))); el.value = row[f.k]  (f.req ? (list2[0]  {}).id : "")  ""; }
+      else if (f.t === "ref") { const list2 = (lk[f.ref] || []).filter(o => !(key === "paths" && row.id === o.id)); el = h("select", {}, !f.req && h("option", { value: "" }, "— بدون —"), list2.map(o => h("option", { value: o.id }, o.label))); el.value = row[f.k] || (f.req ? (list2[0] || {}).id : "") || ""; }
       else if (f.t === "check") { el = h("input", { type: "checkbox" }); el.checked = !!row[f.k]; body.append(h("div", { class: "f" }, h("label", { class: "chk" }, el, f.l))); inputs[f.k] = el; return; }
       else { el = h("input", { type: f.t === "num" ? "number" : f.t === "url" ? "url" : "text" }); if (f.t === "num") el.step = "any"; el.value = row[f.k] ?? ""; if (f.t === "slug" || f.t === "url") { el.className = "ltr"; if (f.t === "slug") el.placeholder = "يُولَّد تلقائياً من العنوان الإنجليزي"; } }
       inputs[f.k] = el; body.append(h("div", { class: "f" + (wide || f.t === "area" ? " wide" : "") }, h("label", {}, f.l, f.req && h("i", {}, " *")), el));
     });
     const save = h("button", { class: "b pri", type: "button" }, "حفظ"), cancel = h("button", { class: "b", type: "button" }, "إلغاء");
-cancel.onclick = () => dlg.close();
+    cancel.onclick = () => dlg.close();
     save.onclick = async () => {
       const p = {};
       for (const f of E.fields) { if (f.t === "md") { Object.assign(p, ed.get()); continue; } const el = inputs[f.k]; let v = f.t === "check" ? el.checked : el.value.trim();
-        if (f.t === "num") v = Number(v  0); else if (f.t === "ref"  f.t === "url") v = v || null;
+        if (f.t === "num") v = Number(v || 0); else if (f.t === "ref" || f.t === "url") v = v || null;
         if (f.req && !v) return toast("أكمل الحقول المطلوبة (*).", "err"); p[f.k] = v; }
       if ("slug" in p) { p.slug = p.slug || slugify(p.title_en); if (!/^[a-z0-9-]+$/.test(p.slug)) return toast("الرابط يقبل حروفاً إنجليزية صغيرة وأرقاماً وشرطة فقط.", "err"); }
       if (p.video_url && !/^https?:\/\//i.test(p.video_url)) return toast("رابط الفيديو يجب أن يبدأ بـ https://", "err");
@@ -164,8 +160,6 @@ cancel.onclick = () => dlg.close();
     dlg.replaceChildren(h("div", { class: "dh" }, h("h2", {}, (isNew ? "إضافة " : "تعديل ") + E.one), x), h("div", { class: "db f" }, body), h("div", { class: "df" }, cancel, save));
     dlg.showModal();
   }
-
-
 
   /* ---------- simple lesson form: title, content, questions, project, video ---------- */
   const Q_HEAD = /^\s*##\s*اختبر نفسك\s*$/, SEC_HEAD = /^\s*##\s+(.*)$/;
@@ -207,7 +201,7 @@ cancel.onclick = () => dlg.close();
     let cid = c.data[0] && c.data[0].id;
     if (!cid) {
       const ins = await sb.from("courses").insert({ path_id: pathId, slug: "c-" + uid(), title_ar: "الدروس", title_en: "Lessons", level: "beginner", duration_hours: 0, sort_order: 1, is_published: true }).select("id").single();
-if (ins.error) throw ins.error; cid = ins.data.id;
+      if (ins.error) throw ins.error; cid = ins.data.id;
     }
     const m = await sb.from("course_modules").select("id").eq("course_id", cid).order("sort_order", { ascending: false }).limit(1);
     if (m.error) throw m.error;
@@ -250,7 +244,7 @@ if (ins.error) throw ins.error; cid = ins.data.id;
       hint ? h("small", { style: "display:block;color:var(--mute);margin-top:4px" }, hint) : null);
     const body = h("div", {},
       box("عنوان الدرس", f.title),
-      box("المحتوى", f.content, "يدعم التنسيق: ## للعنوان، ** للخط العريض، ` للكود، - للقوائم."),
+      box("المحتوى", f.content, "يدعم التنسيق: ## للعنوان، ** للخط العريض، ``` للكود، - للقوائم."),
       box("الأسئلة", f.questions, "كل سؤال في سطر، والإجابة بعد علامة | (اختياري). مثال: ما عاصمة مصر؟ | القاهرة"),
       box("المشروع العملي", f.project),
       box("فيديو الشرح (إن وجد)", f.video, "رابط YouTube أو أي رابط فيديو."));
@@ -267,7 +261,7 @@ if (ins.error) throw ins.error; cid = ins.data.id;
         if (isNew) {
           const mid = await moduleForPath(pathId);
           const last = await sb.from("lessons").select("sort_order").eq("module_id", mid).order("sort_order", { ascending: false }).limit(1);
-const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
+          const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
           const r = await sb.from("lessons").insert({ module_id: mid, slug: "l-" + uid(), title_ar: title, title_en: title, content_ar: md, video_url: video || null, duration_min: 15, sort_order: next, is_published: true });
           if (r.error) throw r.error;
         } else {
@@ -282,8 +276,7 @@ const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
     dlg.replaceChildren(h("div", { class: "dh" }, h("h2", {}, isNew ? "إضافة درس" : "تعديل درس"), x), h("div", { class: "db f" }, body), h("div", { class: "df" }, cancel, save));
     dlg.showModal();
   }
-
-  /* ---------- import content from a JSON file ---------- */
+/* ---------- import content from a JSON file ---------- */
   const okSlug = v => /^[a-z0-9-]+$/.test(v || "");
   const need = (v, n) => { if (!v) throw new Error("حقل ناقص: " + n); return v; };
   async function upsert(table, match, row) {
@@ -300,7 +293,7 @@ const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
     for (const [ci, c] of (j.courses || []).entries()) {
       if (!okSlug(c.slug)) throw new Error("slug كورس غير صالح: " + c.slug);
       const cr = await upsert("courses", { slug: c.slug }, { path_id: p.id, slug: c.slug, title_ar: need(c.title_ar, "title_ar"), title_en: need(c.title_en, "title_en"),
-        description_ar: c.description_ar  "", description_en: c.description_en  "", level: c.level  "beginner", duration_hours: c.duration_hours  0, sort_order: ci + 1, is_published: pub });
+        description_ar: c.description_ar || "", description_en: c.description_en || "", level: c.level || "beginner", duration_hours: c.duration_hours || 0, sort_order: ci + 1, is_published: pub });
       n.c++; if (!cr.created) n.u++; say((cr.created ? "أُضيف" : "حُدّث") + " كورس: " + c.title_ar);
       for (const [mi, m] of (c.modules || []).entries()) {
         const mr = await upsert("course_modules", { course_id: cr.id, title_ar: need(m.title_ar, "module title_ar") }, { course_id: cr.id, title_ar: m.title_ar, title_en: need(m.title_en, "module title_en"), sort_order: mi + 1, is_published: pub });
@@ -308,7 +301,7 @@ const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
         for (const [li, l] of (m.lessons || []).entries()) {
           if (!okSlug(l.slug)) throw new Error("slug درس غير صالح: " + l.slug);
           const row = { module_id: mr.id, slug: l.slug, title_ar: need(l.title_ar, "lesson title_ar"), title_en: need(l.title_en, "lesson title_en"), content_ar: need(l.content_ar, "content_ar"),
-            video_url: l.video_url  null, duration_min: l.duration_min  15, sort_order: li + 1, is_published: pub };
+            video_url: l.video_url || null, duration_min: l.duration_min || 15, sort_order: li + 1, is_published: pub };
           if (l.content_en) row.content_en = l.content_en;
           const lr = await upsert("lessons", { slug: l.slug }, row);
           n.l++; if (!lr.created) n.u++; say((lr.created ? "  + " : "  ↻ ") + l.title_ar);
@@ -316,7 +309,7 @@ const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
       }
     }
     say("اكتمل: " + n.c + " كورس، " + n.m + " وحدة، " + n.l + " درس" + (n.u ? " (منها " + n.u + " تحديث لعناصر موجودة)" : "") + ".");
-}
+  }
   function importView() {
     const file = h("input", { type: "file", accept: ".json,application/json" }), go2 = h("button", { class: "b pri", type: "button" }, "ابدأ الاستيراد"), log = h("div", { class: "rows" });
     const say = t => log.append(h("div", { class: "rw" }, h("div", { class: "tx" }, t)));
@@ -337,27 +330,14 @@ const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
   /* ---------- users (needs the admin-users Edge Function) ---------- */
   const FN_USERS = "dynamic-api"; // slug of the deployed Edge Function (see supabase/functions/admin-users/index.ts)
   const UROLE = { student: "طالب", instructor: "مدرّس", admin: "مسؤول", super_admin: "مسؤول أعلى" };
-  // Calls the Edge Function directly so the real HTTP status and server message are shown.
   async function callUsers(body) {
-    const cfg = window.APP_CONFIG || {};
-    const sess = await sb.auth.getSession();
-    const token = sess.data && sess.data.session ? sess.data.session.access_token : "";
-    if (!token) throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
-    let r;
-    try {
-      r = await fetch(cfg.SUPABASE_URL + "/functions/v1/" + FN_USERS, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": cfg.SUPABASE_ANON_KEY, "Authorization": "Bearer " + token },
-        body: JSON.stringify(body)
-      });
-    } catch (e) {
-      throw new Error("تعذر الوصول للدالة (الشبكة أو الرابط): " + e.message);
+    const r = await sb.functions.invoke(FN_USERS, { body: body });
+    if (r.error) {
+      let m = r.error.message;
+      try { const j = await r.error.context.json(); if (j && j.error) m = j.error; } catch (e) { /* ignore */ }
+      throw new Error(m);
     }
-    const text = await r.text();
-    let j = {};
-    try { j = JSON.parse(text); } catch (e) { /* not JSON */ }
-    if (!r.ok) throw new Error((j.error  text.slice(0, 200)  "خطأ") + " [HTTP " + r.status + "]");
-    return j;
+    return r.data;
   }
   async function usersView() {
     A.msg("view", "loading");
@@ -379,7 +359,7 @@ const next = ((last.data && last.data[0] && last.data[0].sort_order) || 0) + 1;
       sel.value = u.role; sel.disabled = !can;
       sel.onchange = () => act(() => callUsers({ action: "update", id: u.id, role: sel.value }), "تم تغيير الدور.");
       const tag = h("button", { type: "button", class: "tag " + (u.is_active ? "on" : "off") }, u.is_active ? "نشط" : "معطّل");
-tag.disabled = !can; tag.onclick = () => act(() => callUsers({ action: "update", id: u.id, is_active: !u.is_active }));
+      tag.disabled = !can; tag.onclick = () => act(() => callUsers({ action: "update", id: u.id, is_active: !u.is_active }));
       const pw = h("button", { type: "button", class: "b sm" }, "كلمة مرور");
       pw.disabled = !can;
       pw.onclick = () => { const v = prompt("كلمة المرور الجديدة لـ " + u.email + " (8 أحرف على الأقل):"); if (v) act(() => callUsers({ action: "set_password", id: u.id, password: v }), "تم تغيير كلمة المرور."); };
@@ -391,7 +371,7 @@ tag.disabled = !can; tag.onclick = () => act(() => callUsers({ action: "update",
     }
     function draw() {
       const k = q.value.trim().toLowerCase();
-      const shown = users.filter(u => !k  (u.email + " " + (u.full_name  "")).toLowerCase().includes(k));
+      const shown = users.filter(u => !k || (u.email + " " + (u.full_name || "")).toLowerCase().includes(k));
       cnt.textContent = shown.length + " حساب";
       list.replaceChildren(...(shown.length ? shown.map(row) : [h("div", { class: "empty" }, "لا توجد نتائج.")]));
     }
@@ -428,7 +408,7 @@ tag.disabled = !can; tag.onclick = () => act(() => callUsers({ action: "update",
     const gate = $("gate");
     if (!window.App) { gate.textContent = "Error: content.js did not load"; return; }
     if (!window.sb) { gate.textContent = "Supabase غير مربوط. راجع config/config.js"; return; }
-// Check access here and explain the reason on screen instead of redirecting silently.
+    // Check access here and explain the reason on screen instead of redirecting silently.
     const stop = (msg, linkHref, linkText) => {
       gate.hidden = false; $("app").hidden = true;
       gate.replaceChildren(h("div", { style: "text-align:center;padding:0 20px;line-height:2" }, h("div", {}, msg),
@@ -444,11 +424,10 @@ tag.disabled = !can; tag.onclick = () => act(() => callUsers({ action: "update",
     if (!["instructor", "admin", "super_admin"].includes(pr.data.role)) return stop("الحساب " + email + " دوره «" + pr.data.role + "» وليس مسؤولاً. سجّل الدخول بحساب المسؤول.", "/login", "تسجيل الدخول بحساب آخر");
     const me = Object.assign({ email: email }, pr.data);
     S.me = me; gate.hidden = true; $("app").hidden = false;
-    const w = $("who"); w.textContent = (me.full_name  me.email) + " · " + (ROLE[me.role]  ""); w.style.display = "inline";
+    const w = $("who"); w.textContent = (me.full_name || me.email) + " · " + (ROLE[me.role] || ""); w.style.display = "inline";
     $("out").onclick = async () => { await sb.auth.signOut(); location.href = "/login"; };
     const th = $("theme"), setT = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem("theme", t); } catch (e) {} th.textContent = t === "dark" ? "☀" : "☾"; };
     setT(document.documentElement.dataset.theme || "dark"); th.onclick = () => setT(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     go("overview");
   });
 })();
-
