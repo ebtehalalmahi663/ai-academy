@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشهادة | AI ACADEMY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.cert{border:2px solid var(--violet);border-radius:22px;padding:44px 24px;text-align:center;background:var(--bg2);box-shadow:0 20px 60px -30px var(--violet)}
+.cert-top{font-weight:700;letter-spacing:.12em;color:var(--violet);margin-bottom:18px}
+.cert-name{font-size:clamp(1.6rem,5vw,2.4rem);margin:22px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media print{header,.pn,.bar{display:none!important}body{background:#fff}.cert{box-shadow:none}}
+</style>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="/">AI <b>ACADEMY</b></a>
+<nav><a href="learning-paths">المسارات</a><a href="login">دخول</a></nav>
+<div class="tools"><button class="ic" id="theme" aria-label="Theme">☀</button><button class="ic" id="menu" aria-label="Menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main class="wrap pg"><div id="cert"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config/config.js"></script>
+<script src="assets/js/supabase-client.js"></script>
+<script src="assets/js/content.js"></script>
+<script src="assets/js/certificate.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
