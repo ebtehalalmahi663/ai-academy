@@ -1,7 +1,7 @@
-/* AI ACADEMY - exam.js v3 : path exam page (grading happens on the server, function "exam") */
+/* AI ACADEMY - exam.js v5 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
-  const FN = "exam2"; // name of the Edge Function that runs the exam
+  const FN = "exam3"; // name of the Edge Function that runs the exam
   const box = () => $("exam");
   const slug = () => new URLSearchParams(location.search).get("p");
   const note = m => h("p", { class: "note" }, m);
@@ -31,7 +31,8 @@
   function intro() {
     box().replaceChildren(
       h("h1", {}, "امتحان المسار"),
-      h("p", { class: "sub" }, "10 أسئلة من دروس هذا المسار. اكتب إجابتك بكلماتك. النجاح من 85%، ولو ما وصلتش تعيد الامتحان بأسئلة جديدة."),
+      h("p", { class: "sub" }, "امتحان نهائي من 25 سؤالاً، والأسئلة مختلفة في كل محاولة. اكتب إجابتك بكلماتك. النجاح من 85%."),
+      h("p", { class: "note" }, "⚠️ أثناء الامتحان الدروس مقفولة، وتفتح لك بعد التسليم."),
       btn("ابدأ الامتحان", start));
   }
 
