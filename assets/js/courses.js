@@ -1,4 +1,4 @@
-/* AI ACADEMY - courses.js v3.2 : learning-paths page and course-details page */
+/* AI ACADEMY - courses.js v3.3 : learning-paths page and course-details page */
 (function () {
   const A = window.App;
   const h = A && A.h;
@@ -83,7 +83,8 @@
         meta(A.lvl(p.level), total + " " + A.t("lessons")),
         h("p", { class: "sub" }, A.pick(p, "description")),
         preNote,
-        body);
+        body,
+        total ? h("p", { style: "margin-top:26px" }, h("a", { class: "btn main", href: "exam?p=" + enc(p.slug) }, "امتحان المسار")) : null);
     });
   }
 
