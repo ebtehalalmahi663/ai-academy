@@ -1,7 +1,7 @@
-/* AI ACADEMY - exam.js v1 : path exam page (grading happens on the server, function "exam") */
+/* AI ACADEMY - exam.js v3 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
-  const FN = "exam";
+  const FN = "exam2"; // name of the Edge Function that runs the exam
   const box = () => $("exam");
   const slug = () => new URLSearchParams(location.search).get("p");
   const note = m => h("p", { class: "note" }, m);
@@ -37,7 +37,11 @@
 
   async function start() {
     box().replaceChildren(note("جارٍ تجهيز الأسئلة..."));
-    try { render(await call({ action: "start", slug: slug() })); }
+    try {
+      const r = await call({ action: "start", slug: slug() });
+      if (!r || !Array.isArray(r.questions)) throw new Error("الرد من الخادم غير متوقع: " + JSON.stringify(r).slice(0, 160));
+      render(r);
+    }
     catch (e) {
       box().replaceChildren(h("h1", {}, "تعذر بدء الامتحان"), note(e.message),
         btn("رجوع للمسار", () => (location.href = "learning-paths?p=" + encodeURIComponent(slug() || ""))));
