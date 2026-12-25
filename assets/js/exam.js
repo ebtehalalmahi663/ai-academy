@@ -1,7 +1,7 @@
-/* AI ACADEMY - exam.js v5 : path exam page (grading happens on the server, function "exam") */
+/* AI ACADEMY - exam.js v6 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
-  const FN = "exam3"; // name of the Edge Function that runs the exam
+  const FN = "exam4"; // name of the Edge Function that runs the exam
   const box = () => $("exam");
   const slug = () => new URLSearchParams(location.search).get("p");
   const note = m => h("p", { class: "note" }, m);
