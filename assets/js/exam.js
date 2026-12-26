@@ -1,4 +1,4 @@
-/* AI ACADEMY - exam.js v10 : path exam page (grading happens on the server, function "exam") */
+/* AI ACADEMY - exam.js v11 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   const FN = "exam8"; // name of the Edge Function that runs the exam
@@ -57,8 +57,9 @@
       try { await showResult(await call({ action: "submit", attempt_id: r.attempt_id, answers: areas.map(a => a.t.value) })); }
       catch (e) { toastErr(e.message); submit.disabled = false; }
     });
+    const cards = areas.map(({ x, t }) => h("div", { class: "card", style: "margin-bottom:14px" }, h("h3", {}, x.n + ". " + x.q), t));
     box().replaceChildren(h("h1", {}, "الامتحان"), note("أجب عن كل سؤال بكلماتك. النجاح " + r.pass + "%."),
-      areas.map(({ x, t }) => h("div", { class: "card", style: "margin-bottom:14px" }, h("h3", {}, x.n + ". " + x.q), t)),
+      ...cards,
       h("div", { style: "margin-top:10px" }, submit));
   }
 
@@ -71,7 +72,7 @@
       ? h("h1", {}, "🎉 نجحت بنتيجة " + res.score + "%")
       : h("h1", {}, "لم تصل للنجاح: " + res.score + "% (المطلوب " + res.pass + "%)");
     const after = res.passed ? await certForm(res) : btn("إعادة الامتحان", start);
-    box().replaceChildren(head, note("راجع الإجابات المتوقعة تحت، عشان تفهم الأسئلة اللي ما وصلتش فيها."), det, h("div", { style: "margin-top:14px" }, after));
+    box().replaceChildren(head, note("راجع الإجابات المتوقعة تحت، عشان تفهم الأسئلة اللي ما وصلتش فيها."), ...det, h("div", { style: "margin-top:14px" }, after));
   }
 
   async function certForm(res) {
