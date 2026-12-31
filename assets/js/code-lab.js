@@ -1,4 +1,4 @@
-/* AI ACADEMY - code-lab.js v3 : minimal code lab (Python via Pyodide, JavaScript, HTML) */
+/* AI البطانة - code-lab.js v3 : minimal code lab (Python via Pyodide, JavaScript, HTML) */
 (function () {
   const $ = id => document.getElementById(id);
   const D = {
