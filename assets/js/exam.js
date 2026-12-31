@@ -1,4 +1,4 @@
-/* AI ACADEMY - exam.js v12 : path exam page (grading happens on the server, function "exam") */
+/* AI ACADEMY - exam.js v13 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   const FN = "exam9"; // name of the Edge Function that runs the exam
@@ -40,7 +40,7 @@
     box().replaceChildren(note("جارٍ تجهيز الأسئلة..."));
     try {
       const r = await call({ action: "start", slug: slug() });
-      if (!r || !Array.isArray(r.questions)) throw new Error("الرد من الخادم غير متوقع: " + JSON.stringify(r).slice(0, 160));
+      if (!r || !Array.isArray(r.sections)) throw new Error("الرد من الخادم غير متوقع: " + JSON.stringify(r).slice(0, 160));
       render(r);
     }
     catch (e) {
