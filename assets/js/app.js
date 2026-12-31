@@ -1,8 +1,8 @@
-/* AI ACADEMY - app.js : theme + language (AR/EN) + mobile menu */
+/* AI البطانة - app.js : theme + language (AR/EN) + mobile menu */
 (function () {
   const T = {
     ar: {
-      "nav.paths": "المسارات", "nav.play": "مختبر البرمجة", "nav.tools": "أدوات الذكاء", "nav.how": "طريقة التعلم", "nav.faq": "الأسئلة", "nav.login": "دخول",
+      "nav.paths": "المسارات", "lab.title": "جرّب الكود بنفسك", "lab.text": "اكتب Python وJavaScript وHTML وشغّلها مباشرة في المتصفح، وتعرّف على أشهر أدوات الذكاء الاصطناعي.", "lab.btn": "افتح مختبر البرمجة", "lab.tools": "دليل أدوات الذكاء الاصطناعي", "nav.play": "مختبر البرمجة", "nav.tools": "أدوات الذكاء", "nav.how": "طريقة التعلم", "nav.faq": "الأسئلة", "nav.login": "دخول",
       "hero.title": "من الصفر إلى مهندس ذكاء اصطناعي",
       "hero.text": "تبدأ بأساسيات الذكاء الاصطناعي وPython، وتنتهي ببناء وكلاء أذكياء ومنتجات حقيقية، بدروس مكتوبة وتطبيقات ومشاريع واختبارات.",
       "blurb.title": "لا تحتاج خبرة سابقة", "blurb.text": "نبدأ بسؤال بسيط: ما هو الذكاء الاصطناعي؟ ونمشي معك خطوة بخطوة حتى تبني وكيلاً ذكياً خاصاً بك.", "hero.start": "ابدأ التعلم", "hero.explore": "استكشف المسارات",
@@ -18,19 +18,26 @@
       "q1": "هل أحتاج خبرة سابقة؟", "a1": "لا. المسار الأول والثاني يبدآن من الصفر تماماً.",
       "q2": "هل المدرس الذكي يعمل دائماً؟", "a2": "يعمل بعد ربط مفتاح Groq من لوحة الإدارة. بقية الأكاديمية تعمل بدونه.",
       "q3": "كيف أحصل على شهادة؟", "a3": "بعد إكمال المسار واجتياز اختباره النهائي، تصدر لك شهادة برقم فريد ورابط تحقق.",
-      "foot": "AI ACADEMY. من الصفر إلى مهندس ذكاء اصطناعي."
+      "foot": "AI البطانة. من الصفر إلى مهندس ذكاء اصطناعي."
     },
     en: {
-      "nav.paths": "Paths", "nav.play": "Code Lab", "nav.tools": "AI Tools", "nav.how": "How it works", "nav.faq": "FAQ", "nav.login": "Log in",
+      "nav.paths": "Paths", "lab.title": "Try code yourself", "lab.text": "Write and run Python, JavaScript and HTML right in your browser, and explore popular AI tools.", "lab.btn": "Open the Code Lab", "lab.tools": "AI Tools Directory", "nav.play": "Code Lab", "nav.tools": "AI Tools", "nav.how": "How it works", "nav.faq": "FAQ", "nav.login": "Log in",
       "hero.title": "From zero to AI engineer",
       "hero.text": "Start with AI basics and Python, finish by building real agents and products, with written lessons, hands-on practice, projects and quizzes.",
       "blurb.title": "No prior experience needed", "blurb.text": "We start with a simple question: what is AI? Then walk with you step by step until you build your own intelligent agent.", "hero.start": "Start learning", "hero.explore": "Explore paths",
       "r1": "AI foundations", "r2": "Python and math", "r3": "Machine and deep learning", "r4": "LLMs and RAG", "r5": "Building AI agents",
+      "paths.title": "12 paths, one step at a time", "paths.sub": "Pick your path and learn one step at a time",
+      "lvl.b": "Beginner", "lvl.i": "Intermediate", "lvl.a": "Advanced",
+      "p1": "Introduction to AI", "p2": "Python for AI", "p3": "Mathematics for AI", "p4": "Machine Learning", "p5": "Deep Learning", "p6": "Generative AI and LLMs",
+      "p7": "RAG Systems and Knowledge Bases", "p8": "AI Agents Engineering", "p9": "AI Automation", "p10": "Computer Vision", "p11": "Multimodal AI", "p12": "Advanced AI Engineering and Deployment",
+      "how.title": "How you learn here", "how.sub": "One clear journey from the first lesson to your graduation project.",
+      "h1": "A placement quiz, then a learning plan built for you.", "h2": "Written lessons with code, examples and exercises.", "h3": "An AI tutor that explains and fixes your mistakes as you study.",
+      "h4": "Quizzes and projects unlock the next level.", "h5": "A lab to build your first AI agent, then a certificate and portfolio.",
       "faq.title": "Frequently asked questions",
       "q1": "Do I need prior experience?", "a1": "No. Paths one and two start from absolute zero.",
       "q2": "Does the AI tutor always work?", "a2": "It works once a Groq key is connected from the admin panel. The rest of the academy works without it.",
       "q3": "How do I get a certificate?", "a3": "Finish a path and pass its final quiz. You get a certificate with a unique number and a verification link.",
-      "foot": "AI ACADEMY. From zero to AI engineer."
+      "foot": "AI البطانة. From zero to AI engineer."
     }
   };
   const root = document.documentElement;
