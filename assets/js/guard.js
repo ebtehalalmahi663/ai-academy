@@ -1,4 +1,4 @@
-/* AI ACADEMY - guard.js : protect pages. UI guard only; real protection is RLS in the database.
+/* AI البطانة - guard.js : protect pages. UI guard only; real protection is RLS in the database.
    Usage: Guard.requireAuth()  or  Guard.requireRole(["admin","super_admin"]) */
 (function () {
   async function profile() {
