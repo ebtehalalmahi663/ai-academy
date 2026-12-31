@@ -1,25 +1,59 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>الشهادة | AI البطانة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
 <style>
-.cert{border:2px solid var(--violet);border-radius:22px;padding:44px 24px;text-align:center;background:var(--bg2);box-shadow:0 20px 60px -30px var(--violet)}
-.cert-top{font-weight:700;letter-spacing:.12em;color:var(--violet);margin-bottom:18px}
-.cert-name{font-size:clamp(1.6rem,5vw,2.4rem);margin:22px 0;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:#6a47f0}
-@media print{header,.pn,.bar{display:none!important}html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cert{box-shadow:none;background:#fff!important;border-color:#2447d6!important}.cert-top{color:#2447d6!important}.cert-name{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#0b1030!important;-webkit-text-fill-color:#0b1030!important}.cert p,.cert h1,.cert h2{color:#0b1030!important}.cert .note{color:#444!important}}
+  :root { --navy:#0f2a5c; --navy2:#1c3d7a; --gold:#c9a24b; --paper:#fffdf6; }
+  body { background:#eef1f7; }
+  header, .pn { }
+  .wrap.pg { max-width: 900px; }
+  .cert { position:relative; background:var(--paper); color:var(--navy); border:4px double var(--navy2);
+          border-radius:8px; padding:34px 40px 26px; text-align:center; box-shadow:0 18px 50px -24px #0f2a5c66; }
+  .cert::before { content:""; position:absolute; inset:10px; border:1px solid var(--gold); border-radius:4px; pointer-events:none; }
+  .corner { position:absolute; width:74px; height:74px; border:0 solid var(--gold); }
+  .corner.tl { top:8px; left:8px;  border-top-width:4px; border-left-width:4px; border-top-left-radius:10px; }
+  .corner.tr { top:8px; right:8px; border-top-width:4px; border-right-width:4px; border-top-right-radius:10px; }
+  .corner.bl { bottom:8px; left:8px;  border-bottom-width:4px; border-left-width:4px; border-bottom-left-radius:10px; }
+  .corner.br { bottom:8px; right:8px; border-bottom-width:4px; border-right-width:4px; border-bottom-right-radius:10px; }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .medal { width:86px; height:86px; border-radius:50%; object-fit:contain; border:3px solid var(--gold); background:#fff; flex:none; }
+  .medal.fallback { display:grid; place-items:center; font:700 1.4rem "Cinzel",serif; color:var(--navy); }
+  .brand b { display:block; font-size:1.7rem; color:var(--navy); }
+  .brand small { display:block; font:600 1rem "Cinzel",serif; letter-spacing:.08em; color:var(--navy2); margin-top:4px; }
+  .serial { font:600 .78rem "Cinzel",serif; color:var(--navy2); margin-top:8px; letter-spacing:.06em; }
+  .titles { display:flex; justify-content:space-between; align-items:baseline; margin:22px 0 14px; border-top:1px solid var(--gold); border-bottom:1px solid var(--gold); padding:10px 4px; }
+  .titles .en { font:700 2rem "Cinzel",serif; color:var(--navy); letter-spacing:.06em; }
+  .titles .ar { font-size:1.9rem; font-weight:700; color:var(--navy); }
+  .line { font:italic 500 1.05rem "Cormorant Garamond",serif; color:var(--navy2); margin:4px 0; }
+  .line.ar { font-size:1rem; font-style:normal; font-family:inherit; }
+  .name { font:700 clamp(1.7rem,4.6vw,2.5rem) "Cormorant Garamond",serif; color:var(--navy); margin:16px 0 14px; border-bottom:1px dashed var(--gold); display:inline-block; padding:0 22px 4px; }
+  .course { font-weight:700; font-size:1.25rem; color:var(--navy); margin:8px 0; }
+  .score { color:#333; margin-top:6px; }
+  .foot { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:26px; }
+  .sig { width:200px; text-align:center; font-size:.9rem; color:var(--navy2); }
+  .sig .line2 { border-top:1px solid var(--navy2); margin-bottom:6px; }
+  .qr { width:96px; height:96px; border:1px solid var(--gold); padding:4px; background:#fff; }
+  .date { font:600 .9rem "Cinzel",serif; color:var(--navy2); }
+  .verify { font-size:.78rem; color:#555; margin-top:14px; }
+  .actions { text-align:center; margin-top:18px; }
+  @media print {
+    header, .pn, .bar, .actions, .verify { display:none !important; }
+    html, body { background:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .wrap.pg { padding:0 !important; max-width:none !important; }
+    .cert { box-shadow:none; border-radius:0; }
+  }
 </style>
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <header><div class="wrap bar">
 <a class="logo" href="/">AI <b>البطانة</b></a>
 <nav><a href="learning-paths">المسارات</a><a href="login">دخول</a></nav>
-<div class="tools"><button class="ic" id="theme" aria-label="Theme">☀</button><button class="ic" id="menu" aria-label="Menu" aria-expanded="false">☰</button></div>
+<div class="tools"><button class="ic" id="theme" aria-label="Theme">☀</button></div>
 </div></header>
 <main class="wrap pg"><div id="cert"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
