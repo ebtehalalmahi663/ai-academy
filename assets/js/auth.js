@@ -1,4 +1,4 @@
-/* AI ACADEMY - auth.js : login, register, forgot, reset */
+/* AI البطانة - auth.js : login, register, forgot, reset */
 (function () {
   const AFTER_LOGIN = "/"; // change to "dashboard" when the dashboard page exists
   const D = {
@@ -52,9 +52,15 @@
       const email = v("email").trim(), pw = v("password");
       if (!email || !pw) return toast(t("e.fill"), "err");
       return run(btn, async () => {
-        const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+        const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
         if (error) throw error;
-        location.href = AFTER_LOGIN;
+        // Admins go straight to the admin panel; everyone else goes to the site.
+        let dest = AFTER_LOGIN;
+        try {
+          const pr = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+          if (pr.data && ["admin", "super_admin"].includes(pr.data.role)) dest = "/admin";
+        } catch (e) { /* ignore: fall back to the site */ }
+        location.href = dest;
       });
     },
     register(btn) {
@@ -63,8 +69,10 @@
       if (pw.length < 8) return toast(t("e.short"), "err");
       if (pw !== c) return toast(t("e.match"), "err");
       return run(btn, async () => {
-        const { error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: name }, emailRedirectTo: origin + "/login" } });
+        const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { full_name: name }, emailRedirectTo: origin + "/login" } });
         if (error) throw error;
+        // When email confirmation is OFF in Supabase, signUp returns a session: the user is already logged in.
+        if (data && data.session) { location.href = AFTER_LOGIN; return; }
         toast(t("ok.reg"), "ok");
         document.querySelector("form").reset();
       });
