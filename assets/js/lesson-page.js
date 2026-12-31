@@ -1,4 +1,4 @@
-/* AI ACADEMY - lesson-page.js : lesson page (Markdown is sanitized before display) */
+/* AI البطانة - lesson-page.js : lesson page (Markdown is sanitized before display) */
 (function () {
   const A = window.App, h = A && A.h;
   const ord = (a, b) => a.sort_order - b.sort_order;
@@ -24,7 +24,7 @@
     const i = flat.findIndex(x => x.slug === l.slug), prev = flat[i - 1], next = flat[i + 1];
     const course = l.course_modules.courses, embed = l.video_url && A.youtube(l.video_url);
     A.onLang(() => {
-      document.title = A.pick(l, "title") + " | AI ACADEMY";
+      document.title = A.pick(l, "title") + " | AI البطانة";
       const nav = (x, key, cls) => x ? h("a", { class: "btn " + cls, href: "lesson?l=" + encodeURIComponent(x.slug) }, A.t(key) + ": " + A.pick(x, "title")) : null;
       A.mount("lesson",
         h("a", { class: "crumb", href: "course-details?c=" + encodeURIComponent(course.slug) }, "← " + A.t("back") + ": " + A.pick(course, "title")),
