@@ -1,4 +1,4 @@
-/* AI ACADEMY - content.js v3 : shared helpers for content pages (window.App) */
+/* AI البطانة - content.js v3 : shared helpers for content pages (window.App) */
 (function () {
   const D = {
     ar: { loading: "جارٍ التحميل...", soon: "المحتوى قادم قريباً.", err: "تعذر تحميل المحتوى. حاول لاحقاً.", nf: "لم نجد هذه الصفحة.", cfg: "Supabase غير مربوط بعد.",
