@@ -1,4 +1,4 @@
-/* AI ACADEMY - supabase-client.js
+/* AI البطانة - supabase-client.js
    Load order in each page:
    1) https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js
    2) config/config.js
