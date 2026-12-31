@@ -1,4 +1,4 @@
-/* AI ACADEMY - toast.js : window.toast(message, "ok" | "err") */
+/* AI البطانة - toast.js : window.toast(message, "ok" | "err") */
 (function () {
   window.toast = function (msg, type) {
     let box = document.getElementById("toasts");
