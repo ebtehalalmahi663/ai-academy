@@ -1,4 +1,4 @@
-/* AI ACADEMY - certificate.js v1 : public certificate and verification page */
+/* AI البطانة - certificate.js v1 : public certificate and verification page */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   document.addEventListener("DOMContentLoaded", async () => {
@@ -15,8 +15,8 @@
     const print = h("button", { class: "btn main", type: "button" }, "طباعة / حفظ PDF");
     print.onclick = () => window.print();
     box.replaceChildren(h("div", { class: "cert" },
-      h("p", { class: "cert-top" }, "AI ACADEMY"),
-      h("p", {}, "تشهد أكاديمية AI ACADEMY بأن"),
+      h("p", { class: "cert-top" }, "AI البطانة"),
+      h("p", {}, "تشهد أكاديمية AI البطانة بأن"),
       h("h1", { class: "cert-name" }, c.full_name),
       h("p", {}, "قد اجتاز امتحان مسار"),
       h("h2", {}, c.path_title_ar),
@@ -24,6 +24,6 @@
       h("p", { class: "note", style: "direction:ltr" }, "Certificate No: " + c.number),
       h("p", { class: "note" }, "للتحقق: هذه الصفحة نفسها بنفس الرقم.")),
       h("div", { class: "pn", style: "justify-content:center" }, print));
-    document.title = "شهادة " + c.full_name + " | AI ACADEMY";
+    document.title = "شهادة " + c.full_name + " | AI البطانة";
   });
 })();
