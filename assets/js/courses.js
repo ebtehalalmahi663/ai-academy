@@ -1,4 +1,4 @@
-/* AI ACADEMY - courses.js v3.3 : learning-paths page and course-details page */
+/* AI البطانة - courses.js v3.3 : learning-paths page and course-details page */
 (function () {
   const A = window.App;
   const h = A && A.h;
@@ -63,7 +63,7 @@
     cs.forEach(c => (c.course_modules || []).forEach(m => { total += (m.lessons || []).length; }));
 
     A.onLang(() => {
-      document.title = A.pick(p, "title") + " | AI ACADEMY";
+      document.title = A.pick(p, "title") + " | AI البطانة";
       const body = [];
       let n = 0;
       cs.forEach(c => (c.course_modules || []).slice().sort(byOrder).forEach(m => {
@@ -104,7 +104,7 @@
     if (!c) return A.msg("course", "nf");
 
     A.onLang(() => {
-      document.title = A.pick(c, "title") + " | AI ACADEMY";
+      document.title = A.pick(c, "title") + " | AI البطانة";
       const lp = c.learning_paths;
       const back = "learning-paths" + (lp ? "?p=" + enc(lp.slug) : "");
       const mods = (c.course_modules || []).slice().sort(byOrder).map(m => {
