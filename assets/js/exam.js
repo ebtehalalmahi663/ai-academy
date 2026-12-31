@@ -1,4 +1,4 @@
-/* AI ACADEMY - exam.js v13 : path exam page (grading happens on the server, function "exam") */
+/* AI البطانة - exam.js v13 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
   const FN = "exam9"; // name of the Edge Function that runs the exam
@@ -120,7 +120,7 @@
     if (!slug()) { box().textContent = "اختر مساراً من صفحة المسارات أولاً."; return; }
     const s = await sb.auth.getSession();
     if (!s.data.session) { location.href = "/login"; return; }
-    document.title = "امتحان المسار | AI ACADEMY";
+    document.title = "امتحان المسار | AI البطانة";
     intro();
   });
 })();
