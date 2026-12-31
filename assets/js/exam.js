@@ -1,7 +1,7 @@
-/* AI ACADEMY - exam.js v11 : path exam page (grading happens on the server, function "exam") */
+/* AI ACADEMY - exam.js v12 : path exam page (grading happens on the server, function "exam") */
 (function () {
   const A = window.App, h = A && A.h, $ = id => document.getElementById(id);
-  const FN = "exam8"; // name of the Edge Function that runs the exam
+  const FN = "exam9"; // name of the Edge Function that runs the exam
   const box = () => $("exam");
   const slug = () => new URLSearchParams(location.search).get("p");
   const note = m => h("p", { class: "note" }, m);
@@ -31,7 +31,7 @@
   function intro() {
     box().replaceChildren(
       h("h1", {}, "امتحان المسار"),
-      h("p", { class: "sub" }, "امتحان نهائي من 25 سؤالاً، والأسئلة مختلفة في كل محاولة. اكتب إجابتك بكلماتك. النجاح من 85%."),
+      h("p", { class: "sub" }, "امتحان نهائي من 3 أقسام، كل قسم 10 أسئلة: كتابة، ودائرة، ونعم أو لا. الأسئلة مختلفة في كل محاولة. النجاح من 85%."),
       h("p", { class: "note" }, "⚠️ أثناء الامتحان الدروس مقفولة، وتفتح لك بعد التسليم."),
       btn("ابدأ الامتحان", start));
   }
@@ -50,24 +50,45 @@
   }
 
   function render(r) {
-    const areas = r.questions.map(x => ({ x, t: h("textarea", { rows: "4", spellcheck: "false", style: "width:100%;min-height:110px;direction:rtl;text-align:start;margin-top:10px" }) }));
+    const collect = [];   // one getter per question, in order
+    const secEls = r.sections.map(sec => {
+      const items = sec.items.map(it => {
+        if (it.type === "written") {
+          const t = h("textarea", { rows: "3", spellcheck: "false", style: "width:100%;min-height:90px;direction:rtl;text-align:start;margin-top:8px" });
+          collect.push(() => t.value);
+          return h("div", { class: "card", style: "margin-bottom:12px" }, h("h3", {}, it.n + ". " + it.q), t);
+        }
+        if (it.type === "mcq") {
+          const rbs = it.options.map(() => h("input", { type: "radio" }));
+          const labels = it.options.map((o, k) => h("label", { style: "display:block;margin-top:8px;cursor:pointer" }, rbs[k], " " + o));
+          collect.push(() => rbs.findIndex(x => x.checked));
+          return h("div", { class: "card", style: "margin-bottom:12px" }, h("h3", {}, it.n + ". " + it.q), labels);
+        }
+        // yes / no
+        const yes = h("input", { type: "radio" }), no = h("input", { type: "radio" });
+        collect.push(() => (yes.checked ? true : no.checked ? false : null));
+        return h("div", { class: "card", style: "margin-bottom:12px" }, h("h3", {}, it.n + ". " + it.q),
+          h("label", { style: "display:inline-block;margin:8px 12px 0 0;cursor:pointer" }, yes, " نعم"),
+          h("label", { style: "display:inline-block;margin-top:8px;cursor:pointer" }, no, " لا"));
+      });
+      return [h("h2", { class: "sec", style: "margin-top:26px" }, sec.title), items];
+    });
     const submit = btn("تسليم الامتحان", async () => {
       if (!confirm("هل تريد تسليم الامتحان الآن؟")) return;
       submit.disabled = true;
-      try { await showResult(await call({ action: "submit", attempt_id: r.attempt_id, answers: areas.map(a => a.t.value) })); }
+      try { await showResult(await call({ action: "submit", attempt_id: r.attempt_id, answers: collect.map(f => f()) })); }
       catch (e) { toastErr(e.message); submit.disabled = false; }
     });
-    const cards = areas.map(({ x, t }) => h("div", { class: "card", style: "margin-bottom:14px" }, h("h3", {}, x.n + ". " + x.q), t));
-    box().replaceChildren(h("h1", {}, "الامتحان"), note("أجب عن كل سؤال بكلماتك. النجاح " + r.pass + "%."),
-      ...cards,
-      h("div", { style: "margin-top:10px" }, submit));
+    box().replaceChildren(h("h1", {}, "الامتحان"), note("النجاح " + r.pass + "%. أجب عن كل الأسئلة قبل التسليم."),
+      ...secEls.flat(2), h("div", { style: "margin-top:14px" }, submit));
   }
 
   async function showResult(res) {
     const det = res.details.map(d => h("div", { class: "card", style: "margin-bottom:12px" },
-      h("h3", {}, d.n + ". " + d.q),
+      h("h3", {}, "ق" + d.section + " - " + d.n + ". " + d.q),
       note("درجتك في هذا السؤال: " + d.pct + "%"),
-      h("p", {}, h("b", {}, "الإجابة المتوقعة: "), d.model)));
+      d.feedback ? h("p", {}, h("b", {}, "ملاحظة: "), d.feedback) : null,
+      h("p", {}, h("b", {}, "الإجابة الصحيحة: "), d.model)));
     const head = res.passed
       ? h("h1", {}, "🎉 نجحت بنتيجة " + res.score + "%")
       : h("h1", {}, "لم تصل للنجاح: " + res.score + "% (المطلوب " + res.pass + "%)");
