@@ -1,4 +1,4 @@
-/* AI ACADEMY - tools-page.js v2 : simple AI tools list (data is inside this file) */
+/* AI البطانة - tools-page.js v2 : simple AI tools list (data is inside this file) */
 (function () {
   const $ = id => document.getElementById(id);
   const CATS = {"chatbots": ["روبوتات المحادثة", "AI Chatbots"], "coding": ["أدوات البرمجة", "Coding Tools"], "image": ["توليد الصور", "Image Generation"], "automation": ["الأتمتة", "Automation"], "research": ["البحث", "Research"], "frameworks": ["أطر التطوير", "Frameworks"], "models": ["النماذج", "Models"]};
